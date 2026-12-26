@@ -701,6 +701,16 @@
       sponsors: {},
       sponsorNames: {}
     });
+    if (mediaOverrides && mediaOverrides.sponsors) {
+      let purged = false;
+      Object.keys(mediaOverrides.sponsors).forEach(k => {
+        if (typeof mediaOverrides.sponsors[k] === 'string' && mediaOverrides.sponsors[k].startsWith('data:')) {
+          delete mediaOverrides.sponsors[k];
+          purged = true;
+        }
+      });
+      if (purged) saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+    }
     let prizePool = loadJSON(STORAGE_KEYS.PRIZE, [
       { place: '1st Place (Champion)', amount: 8000 },
       { place: '2nd Place (Runner-Up)', amount: 4500 },
@@ -734,31 +744,40 @@
     ];
 
     const DEFAULT_SPONSORS = [
-      { slot: 1, name: 'NYAN Community', color: '#ec4899', short: 'NYAN' },
-      { slot: 2, name: 'Zacred Community', color: '#f59e0b', short: 'ZACRED' },
-      { slot: 3, name: 'MNE Family', color: '#06b6d4', short: 'MNE' },
-      { slot: 4, name: 'SMLN Community', color: '#a855f7', short: 'SMLN' },
-      { slot: 5, name: 'ASWD Community', color: '#3b82f6', short: 'ASWD' },
-      { slot: 6, name: 'BAI Community', color: '#10b981', short: 'BAI' }
+      { slot: 1, name: 'NYAN Community', color: '#ec4899', short: 'NYAN', logo: 'assets/sponsors/nyan.png' },
+      { slot: 2, name: 'Zacred Community', color: '#f59e0b', short: 'ZACRED', logo: 'assets/sponsors/zacred.png' },
+      { slot: 3, name: 'MNE Family', color: '#06b6d4', short: 'MNE', logo: 'assets/sponsors/mne.png' },
+      { slot: 4, name: 'SMLN Community', color: '#a855f7', short: 'SMLN', logo: 'assets/sponsors/smln.png' },
+      { slot: 5, name: 'ASWD Community', color: '#3b82f6', short: 'ASWD', logo: 'assets/sponsors/aswd.png' },
+      { slot: 6, name: 'BAI Community', color: '#10b981', short: 'BAI', logo: 'assets/sponsors/bai.png' }
     ];
 
     function getSponsorDisplayName(sponsor) {
       return (mediaOverrides.sponsorNames && mediaOverrides.sponsorNames[sponsor.slot]) || sponsor.name;
     }
 
-    function getSponsorMediaHtml(sponsor) {
-      const customSrc = mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot];
-      const displayName = getSponsorDisplayName(sponsor);
-      if (customSrc) {
-        return `<img src="${customSrc}" alt="${displayName} logo" />`;
-      }
+    function getSponsorFallbackSvg(sponsor, displayName) {
       return `
         <svg viewBox="0 0 120 72" fill="none" aria-label="${displayName}">
           <rect x="4" y="4" width="112" height="64" rx="12" fill="rgba(15,23,42,0.7)" stroke="${sponsor.color}" stroke-width="2" stroke-dasharray="5 4"/>
           <text x="60" y="39" text-anchor="middle" fill="${sponsor.color}" font-family="Rajdhani, sans-serif" font-weight="800" font-size="18">${sponsor.short}</text>
-          <text x="60" y="54" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8">UPLOAD LOGO</text>
+          <text x="60" y="54" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8">LOCAL LOGO</text>
         </svg>
       `;
+    }
+
+    function getSponsorMediaHtml(sponsor) {
+      const customSrc = mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot];
+      const displayName = getSponsorDisplayName(sponsor);
+      const src = (customSrc && !customSrc.startsWith('data:')) ? customSrc : sponsor.logo;
+      const fallbackSvg = getSponsorFallbackSvg(sponsor, displayName).replace('<svg ', '<svg class="hidden" ');
+      if (src) {
+        return `
+          <img src="${src}" alt="${displayName} logo" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
+          ${fallbackSvg}
+        `;
+      }
+      return getSponsorFallbackSvg(sponsor, displayName);
     }
 
     function renderSponsors() {
@@ -797,8 +816,9 @@
               </div>
             </div>
             <input type="file" accept="image/*" onchange="replaceSponsorPhoto(${sponsor.slot}, this)" class="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-amber-400 file:px-2.5 py-1 file:font-bold file:text-slate-950" />
+            <p class="text-[10px] text-slate-400">Uses <code class="text-amber-300">${sponsor.logo}</code> (no base64 in localStorage).</p>
             <div class="flex gap-1.5">
-              <input id="sponsor-url-${sponsor.slot}" type="text" placeholder="Image URL or filename.png" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
+              <input id="sponsor-url-${sponsor.slot}" type="text" placeholder="${sponsor.logo}" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
               <button type="button" onclick="applySponsorUrl(${sponsor.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold text-amber-300 transition-colors">Set</button>
             </div>
             <button type="button" onclick="resetSponsorPhoto(${sponsor.slot})" class="text-[11px] text-slate-400 hover:text-amber-300">Reset Image</button>
@@ -819,20 +839,25 @@
       showToast(`Sponsor ${slot} name updated`);
     }
 
+    function setSponsorLocalPath(slot, fileName) {
+      const sponsor = DEFAULT_SPONSORS.find(s => s.slot === slot);
+      const safeName = (fileName || '').split('/').pop().split('\\').pop() || `${(sponsor ? sponsor.short.toLowerCase() : 'sponsor-' + slot)}.png`;
+      const localPath = `assets/sponsors/${safeName}`;
+      mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+      mediaOverrides.sponsors[slot] = localPath;
+      if (saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides)) {
+        addLog('SPONSOR_MEDIA', `Linked Sponsor ${slot} to local file "${localPath}".`);
+        syncAdminUI();
+        showToast(`Sponsor ${slot} linked to ${localPath}`);
+      }
+    }
+
     function replaceSponsorPhoto(slot, inputEl) {
       if (!requireAdmin('replace sponsor picture')) { inputEl.value = ''; return; }
       const file = inputEl.files?.[0];
       if (!file) return;
-      compressImageFile(file, 400, (dataUrl) => {
-        mediaOverrides.sponsors = mediaOverrides.sponsors || {};
-        mediaOverrides.sponsors[slot] = dataUrl;
-        if (saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides)) {
-          addLog('SPONSOR_MEDIA', `Replaced picture for Sponsor ${slot} (${file.name}).`);
-          syncAdminUI();
-          showToast(`Sponsor ${slot} picture updated`);
-        }
-        inputEl.value = '';
-      });
+      setSponsorLocalPath(slot, file.name);
+      inputEl.value = '';
     }
 
     function quickUploadSponsor(slot) {
@@ -843,15 +868,7 @@
       picker.onchange = () => {
         const file = picker.files && picker.files[0];
         if (!file) return;
-        compressImageFile(file, 400, (dataUrl) => {
-          mediaOverrides.sponsors = mediaOverrides.sponsors || {};
-          mediaOverrides.sponsors[slot] = dataUrl;
-          if (saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides)) {
-            addLog('SPONSOR_MEDIA', `Quick-uploaded image for Sponsor ${slot} (${file.name}).`);
-            syncAdminUI();
-            showToast(`Sponsor ${slot} image updated`);
-          }
-        });
+        setSponsorLocalPath(slot, file.name);
       };
       picker.click();
     }
