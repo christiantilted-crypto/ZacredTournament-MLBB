@@ -448,7 +448,7 @@
 
           <!-- Subtab 1: Edit Pictures & Replace Participant Pictures -->
           <div id="admin-subtab-media" class="admin-subtab-panel space-y-6">
-                        <div class="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1.5 flex-1">
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-bold uppercase tracking-wider text-cyan-300">Browser Storage Usage (Local Cache)</span>
@@ -574,7 +574,7 @@
     </section>
   </main>
 
-  <!-- Admin Log In Modal (Blank fields, password masked as dots/asterisks + show/hide toggle) -->
+  <!-- Admin Log In Modal -->
   <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-2xl border border-amber-400/50 bg-slate-900 p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
@@ -831,7 +831,8 @@
       mlbbLogo: 'mlbb-logo.png',
       teams: {},
       sponsors: {},
-      sponsorNames: {}
+      sponsorNames: {},
+      teamNames: {}
     });
     if (mediaOverrides) {
       mediaOverrides.teams = mediaOverrides.teams || {};
@@ -920,11 +921,6 @@
       if (!grid) return;
       grid.innerHTML = DEFAULT_SPONSORS.map(sponsor => {
         const displayName = getSponsorDisplayName(sponsor);
-        const previewSrc = previewObjectUrls['sponsor_' + sponsor.slot];
-        const customSrc = previewSrc || (mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot]);
-        const finalUrl = customSrc || sponsor.logo;
-        const fileName = `${displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-logo`;
-
         const adminBtn = isAdmin()
           ? `<div class="mt-2 flex items-center justify-center gap-1.5 flex-wrap">
                <button type="button" onclick="pickSponsorFile(${sponsor.slot})" class="inline-flex items-center justify-center rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-1 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/25">Upload</button>
@@ -939,13 +935,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sponsor ${sponsor.slot}</span>
                 <h4 class="font-display text-base font-bold text-white tracking-wide leading-tight mt-0.5">${displayName}</h4>
               </div>
-              <div class="mt-2 space-y-1.5">
-                <a href="${finalUrl}" download="${fileName}" target="_blank" rel="noopener"
-                   class="inline-flex items-center justify-center w-full rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-[10px] font-bold text-slate-200 hover:border-amber-400/60 hover:text-amber-300 transition-colors">
-                  Download Logo
-                </a>
-                ${adminBtn}
-              </div>
+              ${adminBtn}
             </div>
           </div>
         `;
@@ -1010,14 +1000,6 @@
         syncAdminUI();
         showToast(saved ? `Sponsor ${slot} image updated` : `Sponsor ${slot} previewing (storage full)`);
       });
-    }
-
-    function replaceSponsorPhoto(slot, inputEl) {
-      if (!requireAdmin('replace sponsor picture')) { inputEl.value = ''; return; }
-      const file = inputEl.files?.[0];
-      if (!file) return;
-      applyUploadedSponsorFile(slot, file);
-      inputEl.value = '';
     }
 
     function pickSponsorFile(slot) {
@@ -1224,7 +1206,6 @@
       return team.svg;
     }
 
-
     function selectRoleOption(role) {
       if (role === 'viewer') {
         if (isAdmin()) {
@@ -1416,7 +1397,6 @@
       showToast('Logged out');
     });
 
-
     function enterGuestMode() {
       currentSession = null;
       sessionStorage.removeItem(TAB_SESSION_KEY);
@@ -1560,7 +1540,7 @@
               <input type="text" value="${displayName.replace(/"/g, '&quot;')}" onchange="updateTeamName(${team.slot}, this.value)" class="mt-0.5 w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-0.5 font-display text-sm font-bold text-white focus:border-cyan-400 focus:outline-none" />
             </div>
           </div>
-<div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" onclick="pickTeamFile(${team.slot})" class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/50 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-bold text-cyan-200 transition-colors">Upload</button>
             <span class="text-[10px] text-slate-400">File or URL</span>
           </div>
@@ -1603,29 +1583,6 @@
       showToast(`Slot ${slot} image URL updated`);
     }
 
-    function replaceParticipantPhoto(slot, inputEl) {
-      if (!requireAdmin('replace participant picture')) { inputEl.value = ''; return; }
-      const file = inputEl.files?.[0];
-      if (!file) return;
-      const pKey = 'team_' + slot;
-      if (previewObjectUrls[pKey]) {
-        try { URL.revokeObjectURL(previewObjectUrls[pKey]); } catch (_) {}
-      }
-      previewObjectUrls[pKey] = URL.createObjectURL(file);
-      syncAdminUI();
-      showToast(`Slot ${slot} preview loaded — saving...`);
-      compressImageFile(file, 360, ({ dataUrl }) => {
-        mediaOverrides.teams = mediaOverrides.teams || {};
-        if (dataUrl) mediaOverrides.teams[slot] = dataUrl;
-        const saved = saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
-        addLog('PARTICIPANT_MEDIA', `Replaced picture for Slot ${slot} (${file.name})${saved ? '' : ' (session preview)'}.`);
-        syncAdminUI();
-        showToast(saved ? `Slot ${slot} picture updated` : `Slot ${slot} previewing (storage full)`);
-        inputEl.value = '';
-      });
-    }
-
-    
     function copySlot1ToSlot2() {
       if (!requireAdmin('copy Slot 1 picture to SSR T2')) return;
       const s1 = mediaOverrides.teams && mediaOverrides.teams[1];
@@ -1691,13 +1648,13 @@
       if (!el) return;
       const canChangePw = isSuperAdmin();
       el.innerHTML = accounts.map(acc => {
-        const safeUser = acc.username.replace(/"/g, '&quot;');
+        const safeUser = acc.username.replace(/"/g, '&quot;').replace(/'/g, "\\'");
         const inputId = `pw-change-${encodeURIComponent(acc.username)}`;
         const pwControls = canChangePw
           ? `<div class="flex items-center gap-1.5 mt-2">
                <input id="${inputId}" type="password" placeholder="New password" class="flex-1 min-w-0 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-amber-400 focus:outline-none" />
                <button type="button" onclick="toggleAccountPwInput('${inputId}', this)" class="px-2 py-1 rounded border border-slate-700 bg-slate-900 text-[10px] font-semibold text-amber-300 hover:bg-slate-800">Show</button>
-               <button type="button" onclick="changeAdminPassword('${safeUser.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded bg-amber-400 text-[10px] font-bold text-slate-950 hover:bg-amber-300">Change Password</button>
+               <button type="button" onclick="changeAdminPassword('${safeUser}')" class="px-2.5 py-1 rounded bg-amber-400 text-[10px] font-bold text-slate-950 hover:bg-amber-300">Change Password</button>
              </div>`
           : `<span class="text-slate-500">••••••••</span>`;
         return `
@@ -2003,7 +1960,6 @@
         `;
       }).join('');
     }
-
 
     function updateGroupTeamName(groupIdx, teamIdx, val) {
       if (!requireAdmin('edit group team names')) return;
