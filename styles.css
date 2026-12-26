@@ -13,8 +13,8 @@
   --accent-crimson: #ef4444;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --mlbb-logo-height: 30px;
-  --mlbb-logo-max-width: 140px;
+  --mlbb-logo-height: 50px;
+  --mlbb-logo-max-width: 240px;
 }
 
 /* Base & Background */
@@ -67,9 +67,9 @@ body {
 
 .mlbb-logo-slot img,
 .mlbb-logo-slot svg {
-  height: var(--mlbb-logo-height, 30px);
+  height: var(--mlbb-logo-height, 50px);
   width: auto;
-  max-width: var(--mlbb-logo-max-width, 140px);
+  max-width: var(--mlbb-logo-max-width, 240px);
   object-fit: contain;
   display: block;
 }
