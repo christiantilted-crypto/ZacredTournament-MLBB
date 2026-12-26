@@ -35,16 +35,16 @@
 
   <!-- Header -->
   <header class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-      <div class="flex items-center gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <!-- Frameless Zacred Logo -->
-        <div class="zacred-logo-frameless h-12 w-12 flex items-center justify-center shrink-0 overflow-hidden">
+        <div class="zacred-logo-frameless h-11 w-11 flex items-center justify-center shrink-0 overflow-hidden">
           <img
             id="header-zacred-img"
             src="f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png"
             alt="Zacred Community MLBB Tournament Logo"
             class="w-full h-full object-contain"
-            onerror="this.style.opacity='0.35';"
+            onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
           />
           <svg class="hidden w-full h-full" viewBox="0 0 64 64" fill="none" aria-hidden="true">
             <path d="M32 4L8 12v18c0 16 10.5 26 24 30 13.5-4 24-14 24-30V12L32 4z" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
@@ -52,31 +52,31 @@
           </svg>
         </div>
 
-        <!-- Human icon beside Zacred logo on the upper left -->
-        <div class="flex items-center gap-1.5">
-          <span id="admin-status-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 text-xs font-semibold text-emerald-300">
+        <!-- Auth & Session Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="admin-status-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 text-xs font-semibold text-emerald-300 whitespace-nowrap">
             <span class="live-dot"></span> <span id="admin-active-user">Admin</span>
           </span>
-          <span id="guest-mode-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-600 bg-slate-800/80 text-xs font-semibold text-slate-300">
-            View Only (Guest)
+          <span id="guest-mode-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-600 bg-slate-800/80 text-xs font-semibold text-slate-300 whitespace-nowrap">
+            View Only
           </span>
-          <button id="btn-guest-mode" type="button" onclick="enterGuestMode()" class="px-2.5 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition-colors">
+          <button id="btn-guest-mode" type="button" onclick="enterGuestMode()" class="px-2.5 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition-colors whitespace-nowrap">
             Guest Mode
           </button>
-          <button id="btn-open-login" type="button" title="Admin Log In" aria-label="Admin Log In" class="h-9 w-9 rounded-full text-amber-300 hover:text-amber-200 hover:bg-white/5 transition-colors flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btn-open-login" type="button" title="Admin Log In" aria-label="Admin Log In" class="h-8 w-8 rounded-full text-amber-300 hover:text-amber-200 hover:bg-white/5 transition-colors flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
           </button>
-          <button id="header-start-session" type="button" onclick="openLoginModal()" class="px-2.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors">
+          <button id="header-start-session" type="button" onclick="openLoginModal()" class="px-2.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors whitespace-nowrap">
             Start Session
           </button>
-          <button id="header-end-session" type="button" onclick="endAdminSession()" class="hidden px-2.5 py-1 rounded-full border border-rose-500/40 bg-rose-500/15 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors">
+          <button id="header-end-session" type="button" onclick="endAdminSession()" class="hidden px-2.5 py-1 rounded-full border border-rose-500/40 bg-rose-500/15 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors whitespace-nowrap">
             End Session
           </button>
-          <button id="btn-logout" type="button" title="Log Out" aria-label="Log Out" class="hidden h-9 w-9 rounded-full text-red-300 hover:text-red-200 hover:bg-white/5 transition-colors flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btn-logout" type="button" title="Log Out" aria-label="Log Out" class="hidden h-8 w-8 rounded-full text-red-300 hover:text-red-200 hover:bg-white/5 transition-colors flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -84,30 +84,34 @@
           </button>
         </div>
 
-        <div class="pl-1">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="font-display text-lg sm:text-2xl font-bold tracking-wider text-white leading-none">
+        <div class="pl-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider text-white leading-none whitespace-nowrap">
               <span class="text-amber-400">ZACRED COMMUNITY</span> <span class="text-cyan-400">2027</span>
             </h1>
-            <!-- Frameless MLBB Logo Slot -->
-            <span class="mlbb-logo-slot" style="--mlbb-logo-height: 26px; --mlbb-logo-max-width: 120px;">
-              <img id="header-mlbb-img" src="mlbb-logo.png" alt="MLBB Logo" onerror="this.style.opacity='0.35';" />
-              <span class="hidden font-display text-xs font-bold tracking-widest text-amber-300 uppercase">MLBB</span>
+            <span class="mlbb-logo-slot" style="--mlbb-logo-height: 22px; --mlbb-logo-max-width: 110px;">
+              <img
+                id="header-mlbb-img"
+                src="mlbb-logo.png"
+                alt="MLBB Logo"
+                onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
+              />
+              <span class="hidden font-display text-[11px] font-bold tracking-widest text-amber-300 uppercase px-1.5 py-0.5 rounded border border-amber-400/30 bg-amber-500/10">MLBB</span>
             </span>
           </div>
-          <p class="text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-slate-300 uppercase mt-1">
+          <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] text-slate-300 uppercase mt-1 whitespace-nowrap">
             One Champion. Total Conquest.
           </p>
         </div>
       </div>
 
-      <nav class="flex flex-wrap gap-2" aria-label="Tournament Navigation">
-        <button data-tab="overview" class="tab-btn tab-active px-3 py-2 rounded-lg border border-slate-700 text-xs sm:text-sm font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white">Overview &amp; Timeline</button>
-        <button data-tab="participants" class="tab-btn px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/60 text-xs sm:text-sm font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white">Participants (6/12)</button>
-        <button data-tab="groups" class="tab-btn px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/60 text-xs sm:text-sm font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white">Group Stage</button>
-        <button data-tab="bracket" class="tab-btn px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/60 text-xs sm:text-sm font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white">Playoffs Bracket</button>
-        <button data-tab="rules" class="tab-btn px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/60 text-xs sm:text-sm font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white">Rules &amp; Policies</button>
-        <button id="nav-admin-tab" data-tab="admin" class="tab-btn hidden px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs sm:text-sm font-semibold text-amber-300 transition-all hover:bg-amber-500/20">Admin Module</button>
+      <nav class="flex flex-wrap xl:flex-nowrap items-center gap-1.5 shrink-0" aria-label="Tournament Navigation">
+        <button data-tab="overview" class="tab-btn tab-active px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white whitespace-nowrap">Overview &amp; Timeline</button>
+        <button data-tab="participants" class="tab-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white whitespace-nowrap">Participants (6/12)</button>
+        <button data-tab="groups" class="tab-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white whitespace-nowrap">Group Stage</button>
+        <button data-tab="bracket" class="tab-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white whitespace-nowrap">Playoffs Bracket</button>
+        <button data-tab="rules" class="tab-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition-all hover:border-cyan-500/60 hover:text-white whitespace-nowrap">Rules &amp; Policies</button>
+        <button id="nav-admin-tab" data-tab="admin" class="tab-btn hidden px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs font-semibold text-amber-300 transition-all hover:bg-amber-500/20 whitespace-nowrap">Admin Module</button>
       </nav>
     </div>
   </header>
@@ -145,7 +149,7 @@
                 src="f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png"
                 alt="Official Zacred Community MLBB Tournament Shield Crest"
                 class="w-full h-full object-contain"
-                onerror="this.style.opacity='0.35';"
+                onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
               />
               <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" aria-hidden="true">
                 <path d="M60 8L16 24v34c0 28 19 46 44 54 25-8 44-26 44-54V24L60 8z" fill="#0b1120" stroke="#f59e0b" stroke-width="4.5"/>
@@ -159,7 +163,12 @@
                   ZACRED COMMUNITY • JAN 8 – FEB 27, 2027
                 </div>
                 <span class="mlbb-logo-slot" style="--mlbb-logo-height: 30px; --mlbb-logo-max-width: 140px;">
-                  <img id="hero-mlbb-img" src="mlbb-logo.png" alt="Mobile Legends Bang Bang Logo" onerror="this.style.display='none';" />
+                  <img
+                    id="hero-mlbb-img"
+                    src="mlbb-logo.png"
+                    alt="Mobile Legends Bang Bang Logo"
+                    onerror="this.classList.add('hidden');"
+                  />
                 </span>
               </div>
               <div class="mt-2 inline-flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-500/20 px-3.5 py-1.5 text-sm font-bold text-amber-200 glow-gold">
@@ -415,12 +424,12 @@
           </div>
         </div>
 
-        <!-- Auth & Session Gate Card (shown when no active session) -->
+        <!-- Auth & Session Gate Card -->
         <div id="admin-session-gate" class="rounded-xl border border-amber-400/40 bg-slate-950/85 p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h4 class="font-display text-xl font-bold text-amber-300">Admin Authentication Required</h4>
-              <p class="text-xs text-slate-300">Logging in does not open the module directly until you verify your <strong>Name</strong> and <strong>Password</strong> and click <strong>Start Session</strong>.</p>
+              <p class="text-xs text-slate-300">Verify your <strong>Name</strong> and <strong>Password</strong> and click <strong>Start Session</strong>.</p>
             </div>
             <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full border border-rose-500/40 bg-rose-500/15 text-rose-300">Session Ended</span>
           </div>
@@ -445,8 +454,7 @@
         </div>
 
         <div id="admin-workspace" class="hidden space-y-6">
-
-          <!-- Subtab 1: Edit Pictures & Replace Participant Pictures -->
+          <!-- Subtab 1: Media -->
           <div id="admin-subtab-media" class="admin-subtab-panel space-y-6">
             <div class="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1.5 flex-1">
@@ -457,7 +465,7 @@
                 <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
                   <div id="storage-usage-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
                 </div>
-                <p class="text-[11px] text-slate-400">Logos &amp; team images use URLs / <code class="text-amber-300">assets/...</code> paths (no base64 images stored in localStorage), so the 5 MB quota is never exhausted.</p>
+                <p class="text-[11px] text-slate-400">Logos &amp; team images use URLs / <code class="text-amber-300">assets/...</code> paths or compressed local previews.</p>
               </div>
               <div class="flex flex-wrap gap-2 shrink-0">
                 <button type="button" onclick="clearUploadedMediaCache()" class="px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors">Clear Image Cache</button>
@@ -467,7 +475,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="admin-media-card space-y-3">
                 <div class="flex items-center gap-3">
-                  <div class="admin-preview-frameless"><img id="preview-zacred-logo" src="f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png" alt="Zacred Preview" /></div>
+                  <div class="admin-preview-frameless"><img id="preview-zacred-logo" src="f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png" alt="Zacred Preview" onerror="this.style.opacity='0.35';" /></div>
                   <div>
                     <h4 class="font-display text-lg font-bold text-white">Zacred Community Logo</h4>
                     <p class="text-xs text-slate-400">Upload a file or paste an image URL</p>
@@ -481,12 +489,11 @@
                   <input id="input-zacred-url" type="text" placeholder="https://... or assets/zacred-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
                   <button id="btn-save-zacred-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Set URL</button>
                 </div>
-                <p class="text-[10px] text-slate-400">URL / local path only (no base64 in localStorage).</p>
               </div>
 
               <div class="admin-media-card space-y-3">
                 <div class="flex items-center gap-3">
-                  <div class="admin-preview-frameless"><img id="preview-mlbb-logo" src="mlbb-logo.png" alt="MLBB Preview" /></div>
+                  <div class="admin-preview-frameless"><img id="preview-mlbb-logo" src="mlbb-logo.png" alt="MLBB Preview" onerror="this.style.opacity='0.35';" /></div>
                   <div>
                     <h4 class="font-display text-lg font-bold text-white">MLBB Logo (Frameless)</h4>
                     <p class="text-xs text-slate-400">Upload a transparent PNG/SVG or paste URL</p>
@@ -500,7 +507,6 @@
                   <input id="input-mlbb-url" type="text" placeholder="https://... or assets/mlbb-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
                   <button id="btn-save-mlbb-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Set URL</button>
                 </div>
-                <p class="text-[10px] text-slate-400">URL / local path only (no base64 in localStorage).</p>
               </div>
             </div>
 
@@ -515,7 +521,6 @@
               <div id="admin-participants-media-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
-            <!-- Admin Official Sponsors (Slots 1-6) -->
             <div class="space-y-3 pt-4 border-t border-slate-800">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="font-display text-xl font-bold text-amber-400">Upload &amp; Edit Official Sponsors (Slots 1–6)</h4>
@@ -525,7 +530,7 @@
             </div>
           </div>
 
-          <!-- Subtab 2: Create Account & Accounts List -->
+          <!-- Subtab 2: Accounts -->
           <div id="admin-subtab-accounts" class="admin-subtab-panel hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <form id="create-account-form" class="admin-media-card space-y-4">
@@ -551,7 +556,7 @@
             </div>
           </div>
 
-          <!-- Subtab 3: Check Logs -->
+          <!-- Subtab 3: Logs -->
           <div id="admin-subtab-logs" class="admin-subtab-panel hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-display text-xl font-bold text-cyan-300">Activity &amp; Audit Logs</h4>
@@ -897,7 +902,7 @@
         <svg viewBox="0 0 120 72" fill="none" aria-label="${displayName}">
           <rect x="4" y="4" width="112" height="64" rx="12" fill="rgba(15,23,42,0.7)" stroke="${sponsor.color}" stroke-width="2" stroke-dasharray="5 4"/>
           <text x="60" y="39" text-anchor="middle" fill="${sponsor.color}" font-family="Rajdhani, sans-serif" font-weight="800" font-size="18">${sponsor.short}</text>
-          <text x="60" y="54" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8">LOCAL LOGO</text>
+          <text x="60" y="54" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8">SPONSOR</text>
         </svg>
       `;
     }
@@ -1171,19 +1176,18 @@
       ['header-zacred-img', 'hero-zacred-img', 'preview-zacred-logo'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
+          el.classList.remove('hidden');
           el.style.display = 'block';
           el.style.opacity = '1';
           el.style.filter = 'none';
           el.style.mixBlendMode = 'normal';
-          el.onerror = function () {
-            this.style.opacity = '0.35';
-          };
           el.src = zSrc;
         }
       });
       ['header-mlbb-img', 'hero-mlbb-img', 'preview-mlbb-logo'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
+          el.classList.remove('hidden');
           el.style.display = 'block';
           el.style.opacity = '1';
           el.style.filter = 'none';
@@ -1208,9 +1212,7 @@
 
     function selectRoleOption(role) {
       if (role === 'viewer') {
-        if (isAdmin()) {
-          endAdminSession();
-        }
+        if (isAdmin()) endAdminSession();
         enterGuestMode();
         switchToTab('overview');
         return;
@@ -1327,7 +1329,6 @@
       renderLogs();
     }
 
-    // Login modal (always blank on open, password masked with dots/asterisks)
     const loginModal = document.getElementById('login-modal');
     function openLoginModal() {
       document.getElementById('login-error').classList.add('hidden');
@@ -1347,13 +1348,8 @@
     document.getElementById('toggle-password-vis').addEventListener('click', () => {
       const pwInput = document.getElementById('login-password');
       const btn = document.getElementById('toggle-password-vis');
-      if (pwInput.type === 'password') {
-        pwInput.type = 'text';
-        btn.textContent = 'Hide';
-      } else {
-        pwInput.type = 'password';
-        btn.textContent = 'Show';
-      }
+      if (pwInput.type === 'password') { pwInput.type = 'text'; btn.textContent = 'Hide'; }
+      else { pwInput.type = 'password'; btn.textContent = 'Show'; }
     });
     document.querySelectorAll('.pw-toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1439,7 +1435,6 @@
       }
     });
 
-    // Admin subtabs
     document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.adminSubtab;
@@ -1450,7 +1445,6 @@
       });
     });
 
-    // Media upload/URL handlers (with auto-compression + quota alert)
     function handleFileUpload(inputEl, previewKey, onResult) {
       if (!inputEl) return;
       inputEl.addEventListener('change', () => {
@@ -1471,7 +1465,7 @@
       });
     }
 
-    handleFileUpload(document.getElementById('input-zacred-file'), 'zacred', (dataUrl, instantUrl, name) => {
+    handleFileUpload(document.getElementById('input-zacred-file'), 'zacred', (dataUrl, _instantUrl, name) => {
       if (dataUrl) mediaOverrides.zacredLogo = dataUrl;
       const saved = saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('MEDIA_UPDATE', `Replaced Zacred logo with uploaded file "${name}"${saved ? '' : ' (session preview)'}.`);
@@ -1479,7 +1473,7 @@
       showToast(saved ? 'Zacred logo updated' : 'Zacred logo previewing (storage full)');
     });
 
-    handleFileUpload(document.getElementById('input-mlbb-file'), 'mlbb', (dataUrl, instantUrl, name) => {
+    handleFileUpload(document.getElementById('input-mlbb-file'), 'mlbb', (dataUrl, _instantUrl, name) => {
       if (dataUrl) mediaOverrides.mlbbLogo = dataUrl;
       const saved = saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('MEDIA_UPDATE', `Replaced MLBB logo with uploaded file "${name}"${saved ? '' : ' (session preview)'}.`);
@@ -1603,7 +1597,6 @@
       showToast(`Slot ${slot} reset`);
     }
 
-    // Create Account & Accounts List
     document.getElementById('create-account-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!requireAdmin('create accounts')) return;
@@ -1679,7 +1672,6 @@
       else { inp.type = 'password'; btn.textContent = 'Show'; }
     }
 
-    // Logs rendering & export/clear
     function renderLogs() {
       const tbody = document.getElementById('admin-logs-tbody');
       if (!tbody) return;
@@ -1713,7 +1705,6 @@
       showToast('Audit logs cleared');
     });
 
-    // Participants, Prize, Groups, Bracket
     function buildConfirmedCard(team) {
       const displayName = (mediaOverrides.teamNames && mediaOverrides.teamNames[team.slot]) || team.name;
       const adminEdit = isAdmin()
@@ -2221,7 +2212,6 @@
       syncAdminUI();
     }));
 
-    // Live cross-tab sync
     if (liveChannel) {
       liveChannel.onmessage = () => {
         accounts = loadJSON(STORAGE_KEYS.ACCOUNTS, accounts);
