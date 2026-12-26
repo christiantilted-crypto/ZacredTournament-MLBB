@@ -195,7 +195,6 @@
             <div class="text-[11px] uppercase tracking-wider text-slate-400">Rescheduling</div>
           </div>
         </div>
-        </div>
       </div>
     </section>
 
@@ -225,6 +224,18 @@
           <button onclick="switchToTab('participants')" class="self-start sm:self-auto px-3.5 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition-colors">View All 12 Slots &rarr;</button>
         </div>
         <div id="overview-participants-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Official Sponsors (6 Slots) -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">OFFICIAL <span class="text-amber-400">SPONSORS</span></h3>
+            <p class="text-sm text-slate-400">Proudly supported by our 6 community sponsors.</p>
+          </div>
+          <span class="self-start sm:self-auto px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-300">6 Official Sponsors</span>
+        </div>
+        <div id="sponsors-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
       </div>
 
       <div class="space-y-4">
@@ -435,94 +446,104 @@
 
         <div id="admin-workspace" class="hidden space-y-6">
 
-        <!-- Subtab 1: Edit Pictures & Replace Participant Pictures -->
-        <div id="admin-subtab-media" class="admin-subtab-panel space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="admin-media-card space-y-3">
-              <div class="flex items-center gap-3">
-                <div class="admin-preview-frameless"><img id="preview-zacred-logo" src="f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png" alt="Zacred Preview" /></div>
-                <div>
-                  <h4 class="font-display text-lg font-bold text-white">Zacred Community Logo</h4>
-                  <p class="text-xs text-slate-400">Upload a file or paste an image URL</p>
+          <!-- Subtab 1: Edit Pictures & Replace Participant Pictures -->
+          <div id="admin-subtab-media" class="admin-subtab-panel space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="admin-media-card space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="admin-preview-frameless"><img id="preview-zacred-logo" src="f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png" alt="Zacred Preview" /></div>
+                  <div>
+                    <h4 class="font-display text-lg font-bold text-white">Zacred Community Logo</h4>
+                    <p class="text-xs text-slate-400">Upload a file or paste an image URL</p>
+                  </div>
+                </div>
+                <input id="input-zacred-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:font-bold file:text-slate-950" />
+                <div class="flex gap-2">
+                  <input id="input-zacred-url" type="text" placeholder="https://... or local filename.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+                  <button id="btn-save-zacred-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Apply</button>
                 </div>
               </div>
-              <input id="input-zacred-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:font-bold file:text-slate-950" />
-              <div class="flex gap-2">
-                <input id="input-zacred-url" type="text" placeholder="https://... or local filename.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
-                <button id="btn-save-zacred-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Apply</button>
+
+              <div class="admin-media-card space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="admin-preview-frameless"><img id="preview-mlbb-logo" src="mlbb-logo.png" alt="MLBB Preview" /></div>
+                  <div>
+                    <h4 class="font-display text-lg font-bold text-white">MLBB Logo (Frameless)</h4>
+                    <p class="text-xs text-slate-400">Upload a transparent PNG/SVG or paste URL</p>
+                  </div>
+                </div>
+                <input id="input-mlbb-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:font-bold file:text-slate-950" />
+                <div class="flex gap-2">
+                  <input id="input-mlbb-url" type="text" placeholder="https://... or mlbb-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+                  <button id="btn-save-mlbb-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Apply</button>
+                </div>
               </div>
             </div>
 
-            <div class="admin-media-card space-y-3">
-              <div class="flex items-center gap-3">
-                <div class="admin-preview-frameless"><img id="preview-mlbb-logo" src="mlbb-logo.png" alt="MLBB Preview" /></div>
-                <div>
-                  <h4 class="font-display text-lg font-bold text-white">MLBB Logo (Frameless)</h4>
-                  <p class="text-xs text-slate-400">Upload a transparent PNG/SVG or paste URL</p>
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-display text-xl font-bold text-cyan-400">Upload &amp; Edit All 12 Participants (Slots 1–12)</h4>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="copySlot1ToSlot2()" class="px-3 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/15 text-xs font-semibold text-amber-200 hover:bg-amber-500/25">Copy Slot 1 Picture to SSR T2</button>
+                  <button type="button" onclick="saveAllMediaAndNames()" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 text-xs font-bold text-slate-950 hover:bg-emerald-300 transition-colors">Save All Changes</button>
                 </div>
               </div>
-              <input id="input-mlbb-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:font-bold file:text-slate-950" />
-              <div class="flex gap-2">
-                <input id="input-mlbb-url" type="text" placeholder="https://... or mlbb-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
-                <button id="btn-save-mlbb-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Apply</button>
-              </div>
+              <div id="admin-participants-media-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
-          </div>
 
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="font-display text-xl font-bold text-cyan-400">Upload &amp; Edit All 12 Participants (Slots 1–12)</h4>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="copySlot1ToSlot2()" class="px-3 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/15 text-xs font-semibold text-amber-200 hover:bg-amber-500/25">Copy Slot 1 Picture to SSR T2</button>
+            <!-- Admin Official Sponsors (Slots 1-6) -->
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-display text-xl font-bold text-amber-400">Upload &amp; Edit Official Sponsors (Slots 1–6)</h4>
                 <button type="button" onclick="saveAllMediaAndNames()" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 text-xs font-bold text-slate-950 hover:bg-emerald-300 transition-colors">Save All Changes</button>
               </div>
+              <div id="admin-sponsors-media-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
-            <div id="admin-participants-media-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
-        </div>
 
-        <!-- Subtab 2: Create Account & Accounts List -->
-        <div id="admin-subtab-accounts" class="admin-subtab-panel hidden space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <form id="create-account-form" class="admin-media-card space-y-4">
-              <h4 class="font-display text-xl font-bold text-amber-300">Create Admin Account</h4>
-              <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Username</label>
-                <input id="new-acc-username" type="text" required placeholder="Enter new username" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Password</label>
-                <div class="relative flex items-center">
-                  <input id="new-acc-password" type="password" required placeholder="Enter password" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 pr-10 text-sm text-white focus:border-amber-400 focus:outline-none" />
-                  <button type="button" data-toggle-target="new-acc-password" class="pw-toggle-btn absolute right-2.5 text-xs font-semibold text-amber-300 hover:text-amber-200">Show</button>
+          <!-- Subtab 2: Create Account & Accounts List -->
+          <div id="admin-subtab-accounts" class="admin-subtab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form id="create-account-form" class="admin-media-card space-y-4">
+                <h4 class="font-display text-xl font-bold text-amber-300">Create Admin Account</h4>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Username</label>
+                  <input id="new-acc-username" type="text" required placeholder="Enter new username" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
                 </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Password</label>
+                  <div class="relative flex items-center">
+                    <input id="new-acc-password" type="password" required placeholder="Enter password" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 pr-10 text-sm text-white focus:border-amber-400 focus:outline-none" />
+                    <button type="button" data-toggle-target="new-acc-password" class="pw-toggle-btn absolute right-2.5 text-xs font-semibold text-amber-300 hover:text-amber-200">Show</button>
+                  </div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors">Create Account</button>
+              </form>
+
+              <div class="admin-media-card space-y-3">
+                <h4 class="font-display text-xl font-bold text-cyan-300">Registered Admin Accounts</h4>
+                <div id="admin-accounts-list" class="space-y-2 text-xs"></div>
               </div>
-              <button type="submit" class="px-4 py-2 rounded-lg bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors">Create Account</button>
-            </form>
-
-            <div class="admin-media-card space-y-3">
-              <h4 class="font-display text-xl font-bold text-cyan-300">Registered Admin Accounts</h4>
-              <div id="admin-accounts-list" class="space-y-2 text-xs"></div>
             </div>
           </div>
-        </div>
 
-        <!-- Subtab 3: Check Logs -->
-        <div id="admin-subtab-logs" class="admin-subtab-panel hidden space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="font-display text-xl font-bold text-cyan-300">Activity &amp; Audit Logs</h4>
-            <div class="flex gap-2">
-              <button id="btn-export-logs" type="button" class="px-3 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-xs font-semibold text-cyan-300">Export JSON</button>
-              <button id="btn-clear-logs" type="button" class="px-3 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-xs font-semibold text-red-300">Clear Logs</button>
+          <!-- Subtab 3: Check Logs -->
+          <div id="admin-subtab-logs" class="admin-subtab-panel hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-display text-xl font-bold text-cyan-300">Activity &amp; Audit Logs</h4>
+              <div class="flex gap-2">
+                <button id="btn-export-logs" type="button" class="px-3 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-xs font-semibold text-cyan-300">Export JSON</button>
+                <button id="btn-clear-logs" type="button" class="px-3 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-xs font-semibold text-red-300">Clear Logs</button>
+              </div>
             </div>
-          </div>
-          <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <table class="admin-log-table">
-              <thead>
-                <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr>
-              </thead>
-              <tbody id="admin-logs-tbody"></tbody>
-            </table>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="admin-log-table">
+                <thead>
+                  <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr>
+                </thead>
+                <tbody id="admin-logs-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -647,7 +668,9 @@
     let mediaOverrides = loadJSON(STORAGE_KEYS.MEDIA, {
       zacredLogo: 'f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png',
       mlbbLogo: 'mlbb-logo.png',
-      teams: {}
+      teams: {},
+      sponsors: {},
+      sponsorNames: {}
     });
     let prizePool = loadJSON(STORAGE_KEYS.PRIZE, [
       { place: '1st Place (Champion)', amount: 8000 },
@@ -680,6 +703,152 @@
       { slot: 5, name: 'HD T1', subtitle: 'Confirmed Participant', border: 'border-cyan-500/60', bg: 'from-cyan-950/70 via-slate-900 to-slate-950', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40', svg: '<svg class="w-full h-full" viewBox="0 0 80 80" fill="none"><path d="M40 6L12 20v20c0 18 12 28 28 34 16-6 28-16 28-34V20L40 6z" fill="#061722" stroke="#06b6d4" stroke-width="3"/><text x="40" y="48" text-anchor="middle" fill="#cffafe" font-family="Rajdhani, sans-serif" font-weight="800" font-size="18">HD T1</text></svg>' },
       { slot: 6, name: 'NYAN T1', subtitle: 'Confirmed Participant', border: 'border-pink-500/60', bg: 'from-pink-950/70 via-slate-900 to-slate-950', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/40', svg: '<svg class="w-full h-full" viewBox="0 0 80 80" fill="none"><path d="M40 6L12 20v20c0 18 12 28 28 34 16-6 28-16 28-34V20L40 6z" fill="#1d0915" stroke="#ec4899" stroke-width="3"/><text x="40" y="48" text-anchor="middle" fill="#fce7f3" font-family="Rajdhani, sans-serif" font-weight="800" font-size="16">NYAN T1</text></svg>' }
     ];
+
+    const DEFAULT_SPONSORS = [
+      { slot: 1, name: 'NYAN Community', color: '#ec4899', short: 'NYAN' },
+      { slot: 2, name: 'Zacred Community', color: '#f59e0b', short: 'ZACRED' },
+      { slot: 3, name: 'MNE Family', color: '#06b6d4', short: 'MNE' },
+      { slot: 4, name: 'SMLN Community', color: '#a855f7', short: 'SMLN' },
+      { slot: 5, name: 'ASWD Community', color: '#3b82f6', short: 'ASWD' },
+      { slot: 6, name: 'BAI Community', color: '#10b981', short: 'BAI' }
+    ];
+
+    function getSponsorDisplayName(sponsor) {
+      return (mediaOverrides.sponsorNames && mediaOverrides.sponsorNames[sponsor.slot]) || sponsor.name;
+    }
+
+    function getSponsorMediaHtml(sponsor) {
+      const customSrc = mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot];
+      const displayName = getSponsorDisplayName(sponsor);
+      if (customSrc) {
+        return `<img src="${customSrc}" alt="${displayName} logo" />`;
+      }
+      return `
+        <svg viewBox="0 0 120 72" fill="none" aria-label="${displayName}">
+          <rect x="4" y="4" width="112" height="64" rx="12" fill="rgba(15,23,42,0.7)" stroke="${sponsor.color}" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="60" y="39" text-anchor="middle" fill="${sponsor.color}" font-family="Rajdhani, sans-serif" font-weight="800" font-size="18">${sponsor.short}</text>
+          <text x="60" y="54" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8">UPLOAD LOGO</text>
+        </svg>
+      `;
+    }
+
+    function renderSponsors() {
+      const grid = document.getElementById('sponsors-grid');
+      if (!grid) return;
+      grid.innerHTML = DEFAULT_SPONSORS.map(sponsor => {
+        const displayName = getSponsorDisplayName(sponsor);
+        const adminBtn = isAdmin()
+          ? `<button type="button" onclick="quickUploadSponsor(${sponsor.slot})" class="mt-2 inline-flex items-center justify-center rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Upload Image</button>`
+          : '';
+        return `
+          <div class="sponsor-card rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+            <div class="sponsor-logo-frameless">${getSponsorMediaHtml(sponsor)}</div>
+            <div class="w-full pt-2 border-t border-slate-800/80">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sponsor ${sponsor.slot}</span>
+              <h4 class="font-display text-base font-bold text-white tracking-wide leading-tight mt-0.5">${displayName}</h4>
+              ${adminBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminSponsorCards() {
+      const container = document.getElementById('admin-sponsors-media-grid');
+      if (!container) return;
+      container.innerHTML = DEFAULT_SPONSORS.map(sponsor => {
+        const displayName = getSponsorDisplayName(sponsor);
+        return `
+          <div class="admin-media-card space-y-2.5">
+            <div class="flex items-center gap-3">
+              <div class="admin-preview-frameless">${getSponsorMediaHtml(sponsor)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] font-bold uppercase text-amber-400">Sponsor Slot ${sponsor.slot}</div>
+                <input type="text" value="${displayName.replace(/"/g, '&quot;')}" onchange="updateSponsorName(${sponsor.slot}, this.value)" class="mt-0.5 w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-0.5 font-display text-sm font-bold text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+            <input type="file" accept="image/*" onchange="replaceSponsorPhoto(${sponsor.slot}, this)" class="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-amber-400 file:px-2.5 py-1 file:font-bold file:text-slate-950" />
+            <div class="flex gap-1.5">
+              <input id="sponsor-url-${sponsor.slot}" type="text" placeholder="Image URL or filename.png" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
+              <button type="button" onclick="applySponsorUrl(${sponsor.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold text-amber-300 transition-colors">Set</button>
+            </div>
+            <button type="button" onclick="resetSponsorPhoto(${sponsor.slot})" class="text-[11px] text-slate-400 hover:text-amber-300">Reset Image</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSponsorName(slot, newName) {
+      if (!requireAdmin('edit sponsor name')) return;
+      mediaOverrides.sponsorNames = mediaOverrides.sponsorNames || {};
+      const cleaned = (newName || '').trim();
+      if (cleaned) mediaOverrides.sponsorNames[slot] = cleaned;
+      else delete mediaOverrides.sponsorNames[slot];
+      saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+      addLog('SPONSOR_NAME', `Updated Sponsor ${slot} name to "${cleaned || 'Default'}".`);
+      syncAdminUI();
+      showToast(`Sponsor ${slot} name updated`);
+    }
+
+    function replaceSponsorPhoto(slot, inputEl) {
+      if (!requireAdmin('replace sponsor picture')) { inputEl.value = ''; return; }
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+        mediaOverrides.sponsors[slot] = reader.result;
+        saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+        addLog('SPONSOR_MEDIA', `Replaced picture for Sponsor ${slot} (${file.name}).`);
+        syncAdminUI();
+        showToast(`Sponsor ${slot} picture updated`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function quickUploadSponsor(slot) {
+      if (!requireAdmin('upload sponsor image')) return;
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = 'image/*';
+      picker.onchange = () => {
+        const file = picker.files && picker.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+          mediaOverrides.sponsors[slot] = reader.result;
+          saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+          addLog('SPONSOR_MEDIA', `Quick-uploaded image for Sponsor ${slot} (${file.name}).`);
+          syncAdminUI();
+          showToast(`Sponsor ${slot} image updated`);
+        };
+        reader.readAsDataURL(file);
+      };
+      picker.click();
+    }
+
+    function applySponsorUrl(slot) {
+      if (!requireAdmin('set sponsor image URL')) return;
+      const input = document.getElementById(`sponsor-url-${slot}`);
+      const url = input && input.value.trim();
+      if (!url) return;
+      mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+      mediaOverrides.sponsors[slot] = url;
+      saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+      addLog('SPONSOR_MEDIA', `Set Sponsor ${slot} image URL to "${url}".`);
+      syncAdminUI();
+      showToast(`Sponsor ${slot} image updated`);
+    }
+
+    function resetSponsorPhoto(slot) {
+      if (!requireAdmin('reset sponsor picture')) return;
+      if (mediaOverrides.sponsors) delete mediaOverrides.sponsors[slot];
+      saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+      addLog('SPONSOR_MEDIA', `Reset picture for Sponsor ${slot} to default.`);
+      syncAdminUI();
+      showToast(`Sponsor ${slot} reset`);
+    }
 
     const TIMELINE = [
       { date: 'Jan 8 (Fri)', title: 'Group A & B Rescheduling Date', desc: 'Friday-only alternative date for approved Group A & B adjustments.' },
@@ -914,10 +1083,12 @@
       }
       applyMediaOverrides();
       renderParticipants();
+      renderSponsors();
       renderPrizePool();
       renderGroups();
       renderBracket();
       renderAdminMediaCards();
+      renderAdminSponsorCards();
       renderAccountsList();
       renderLogs();
     }
@@ -1532,7 +1703,7 @@
       if (!requireAdmin('save participant changes')) return;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       saveJSON(STORAGE_KEYS.GROUPS, GROUPS);
-      addLog('ADMIN_SAVE_ALL', 'Saved all 12 participant names, images, and logos.');
+      addLog('ADMIN_SAVE_ALL', 'Saved all 12 participant names, images, sponsors, and logos.');
       syncAdminUI();
       showToast('All changes saved');
     }
