@@ -241,3 +241,40 @@ body {
   mix-blend-mode: normal !important;
   background: transparent;
 }
+
+/* ==========================================================================
+   OFFICIAL SPONSORS (6 SLOTS)
+   ========================================================================== */
+.sponsor-card {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(7, 11, 20, 0.95));
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sponsor-card:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  transform: translateY(-2px);
+}
+
+.sponsor-logo-frameless {
+  width: 100%;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.sponsor-logo-frameless img,
+.sponsor-logo-frameless svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
