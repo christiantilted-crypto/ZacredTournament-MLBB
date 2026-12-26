@@ -473,6 +473,10 @@
                     <p class="text-xs text-slate-400">Upload a file or paste an image URL</p>
                   </div>
                 </div>
+                <div class="flex items-center gap-2">
+                  <input id="input-zacred-file" type="file" accept="image/*" class="hidden" />
+                  <button type="button" onclick="document.getElementById('input-zacred-file').click()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300">Upload File</button>
+                </div>
                 <div class="flex gap-2">
                   <input id="input-zacred-url" type="text" placeholder="https://... or assets/zacred-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
                   <button id="btn-save-zacred-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Set URL</button>
@@ -487,6 +491,10 @@
                     <h4 class="font-display text-lg font-bold text-white">MLBB Logo (Frameless)</h4>
                     <p class="text-xs text-slate-400">Upload a transparent PNG/SVG or paste URL</p>
                   </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="input-mlbb-file" type="file" accept="image/*" class="hidden" />
+                  <button type="button" onclick="document.getElementById('input-mlbb-file').click()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300">Upload File</button>
                 </div>
                 <div class="flex gap-2">
                   <input id="input-mlbb-url" type="text" placeholder="https://... or assets/mlbb-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
@@ -664,11 +672,12 @@
     function normalizeMediaUrl(input) {
       const val = (input || '').trim();
       if (!val) return '';
-      if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(val)) return val;
+      if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(val)) return val;
+      if (val.startsWith('blob:')) return val;
       if (val.startsWith('assets/') || val.startsWith('./assets/') || val.startsWith('/assets/')) {
         return val;
       }
-      if (/^[a-zA-Z0-9._-]+\.(png|jpe?g|webp|gif|svg)$/i.test(val)) {
+      if (/^[a-zA-Z0-9._-]+\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(val)) {
         return val;
       }
       try {
@@ -1045,7 +1054,8 @@
       const raw = prompt(`Enter image URL or assets/ path for Sponsor ${slot}:`, current);
       if (raw === null) return;
       const url = normalizeMediaUrl(raw);
-      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      if (!url) { showToast('Enter a valid http(s) URL, data:image, or assets/ path.'); return; }
+      delete previewObjectUrls['sponsor_' + slot];
       mediaOverrides.sponsors = mediaOverrides.sponsors || {};
       mediaOverrides.sponsors[slot] = url;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
@@ -1057,8 +1067,10 @@
     function applySponsorUrl(slot) {
       if (!requireAdmin('set sponsor image URL')) return;
       const input = document.getElementById(`sponsor-url-${slot}`);
-      const url = normalizeMediaUrl(input && input.value);
-      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      const raw = input ? input.value : '';
+      const url = normalizeMediaUrl(raw);
+      if (!url) { showToast('Enter a valid http(s) URL, data:image, or assets/ path.'); return; }
+      delete previewObjectUrls['sponsor_' + slot];
       mediaOverrides.sponsors = mediaOverrides.sponsors || {};
       mediaOverrides.sponsors[slot] = url;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
@@ -1486,6 +1498,7 @@
       if (!requireAdmin('update Zacred logo')) return;
       const val = normalizeMediaUrl(document.getElementById('input-zacred-url').value);
       if (!val) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      delete previewObjectUrls.zacred;
       mediaOverrides.zacredLogo = val;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('MEDIA_UPDATE', `Updated Zacred logo URL to "${val}".`);
@@ -1497,6 +1510,7 @@
       if (!requireAdmin('update MLBB logo')) return;
       const val = normalizeMediaUrl(document.getElementById('input-mlbb-url').value);
       if (!val) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      delete previewObjectUrls.mlbb;
       mediaOverrides.mlbbLogo = val;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('MEDIA_UPDATE', `Updated MLBB logo URL to "${val}".`);
@@ -1566,7 +1580,8 @@
       if (!requireAdmin('set team image URL')) return;
       const input = document.getElementById(`team-url-${slot}`);
       const url = normalizeMediaUrl(input && input.value);
-      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      if (!url) { showToast('Enter a valid http(s) URL, data:image, or assets/ path.'); return; }
+      delete previewObjectUrls['team_' + slot];
       mediaOverrides.teams = mediaOverrides.teams || {};
       mediaOverrides.teams[slot] = url;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
@@ -1781,7 +1796,8 @@
       const raw = prompt(`Enter image URL or assets/ path for Slot ${slot}:`, current);
       if (raw === null) return;
       const url = normalizeMediaUrl(raw);
-      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      if (!url) { showToast('Enter a valid http(s) URL, data:image, or assets/ path.'); return; }
+      delete previewObjectUrls['team_' + slot];
       mediaOverrides.teams = mediaOverrides.teams || {};
       mediaOverrides.teams[slot] = url;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
