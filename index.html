@@ -664,7 +664,7 @@
     function normalizeMediaUrl(input) {
       const val = (input || '').trim();
       if (!val) return '';
-      if (val.startsWith('data:')) return '';
+      if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(val)) return val;
       if (val.startsWith('assets/') || val.startsWith('./assets/') || val.startsWith('/assets/')) {
         return val;
       }
@@ -825,26 +825,10 @@
       sponsorNames: {}
     });
     if (mediaOverrides) {
-      let purged = false;
-      if (typeof mediaOverrides.zacredLogo === 'string' && mediaOverrides.zacredLogo.startsWith('data:')) {
-        mediaOverrides.zacredLogo = 'f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png';
-        purged = true;
-      }
-      if (typeof mediaOverrides.mlbbLogo === 'string' && mediaOverrides.mlbbLogo.startsWith('data:')) {
-        mediaOverrides.mlbbLogo = 'mlbb-logo.png';
-        purged = true;
-      }
-      ['sponsors', 'teams'].forEach(bucket => {
-        if (mediaOverrides[bucket]) {
-          Object.keys(mediaOverrides[bucket]).forEach(k => {
-            if (typeof mediaOverrides[bucket][k] === 'string' && mediaOverrides[bucket][k].startsWith('data:')) {
-              delete mediaOverrides[bucket][k];
-              purged = true;
-            }
-          });
-        }
-      });
-      if (purged) saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+      mediaOverrides.teams = mediaOverrides.teams || {};
+      mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+      mediaOverrides.sponsorNames = mediaOverrides.sponsorNames || {};
+      mediaOverrides.teamNames = mediaOverrides.teamNames || {};
     }
     let prizePool = loadJSON(STORAGE_KEYS.PRIZE, [
       { place: '1st Place (Champion)', amount: 8000 },
@@ -902,14 +886,14 @@
     }
 
     function getSponsorMediaHtml(sponsor) {
-      const customSrc = mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot];
+      const previewSrc = previewObjectUrls['sponsor_' + sponsor.slot];
+      const customSrc = previewSrc || (mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot]);
       const displayName = getSponsorDisplayName(sponsor);
-      const src = (customSrc && !customSrc.startsWith('data:')) ? customSrc : sponsor.logo;
-      const fallbackSvg = getSponsorFallbackSvg(sponsor, displayName).replace('<svg ', '<svg class="hidden" ');
+      const src = customSrc || sponsor.logo;
       if (src) {
+        const safeFallback = getSponsorFallbackSvg(sponsor, displayName).replace(/"/g, '&quot;').replace(/\n/g, ' ');
         return `
-          <img src="${src}" alt="${displayName} logo" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
-          ${fallbackSvg}
+          <img src="${src}" alt="${displayName} logo" class="w-full h-full object-contain" onload="if (this.naturalWidth === 0) { this.outerHTML = '${safeFallback}'; }" onerror="this.outerHTML = '${safeFallback}';" />
         `;
       }
       return getSponsorFallbackSvg(sponsor, displayName);
@@ -921,7 +905,10 @@
       grid.innerHTML = DEFAULT_SPONSORS.map(sponsor => {
         const displayName = getSponsorDisplayName(sponsor);
         const adminBtn = isAdmin()
-          ? `<button type="button" onclick="quickUploadSponsor(${sponsor.slot})" class="mt-2 inline-flex items-center justify-center rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Set Image URL</button>`
+          ? `<div class="mt-2 flex items-center justify-center gap-1.5 flex-wrap">
+               <button type="button" onclick="pickSponsorFile(${sponsor.slot})" class="inline-flex items-center justify-center rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-1 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/25">Upload</button>
+               <button type="button" onclick="quickUploadSponsor(${sponsor.slot})" class="inline-flex items-center justify-center rounded border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-500/25">Set URL</button>
+             </div>`
           : '';
         return `
           <div class="sponsor-card rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
@@ -951,7 +938,10 @@
               </div>
             </div>
 
-            <p class="text-[10px] text-slate-400">Uses <code class="text-amber-300">${sponsor.logo}</code> (no base64 in localStorage).</p>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="pickSponsorFile(${sponsor.slot})" class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/50 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-bold text-cyan-200 transition-colors">Upload</button>
+              <span class="text-[10px] text-slate-400 truncate">Uses <code class="text-amber-300">${sponsor.logo}</code></span>
+            </div>
             <div class="flex gap-1.5">
               <input id="sponsor-url-${sponsor.slot}" type="text" value="${((mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot]) || sponsor.logo).replace(/"/g, '&quot;')}" placeholder="${sponsor.logo}" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
               <button type="button" onclick="applySponsorUrl(${sponsor.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold text-amber-300 transition-colors">Set URL</button>
@@ -974,25 +964,71 @@
       showToast(`Sponsor ${slot} name updated`);
     }
 
-    function setSponsorLocalPath(slot, fileName) {
-      const sponsor = DEFAULT_SPONSORS.find(s => s.slot === slot);
-      const safeName = (fileName || '').split('/').pop().split('\\').pop() || `${(sponsor ? sponsor.short.toLowerCase() : 'sponsor-' + slot)}.png`;
-      const localPath = `assets/sponsors/${safeName}`;
-      mediaOverrides.sponsors = mediaOverrides.sponsors || {};
-      mediaOverrides.sponsors[slot] = localPath;
-      if (saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides)) {
-        addLog('SPONSOR_MEDIA', `Linked Sponsor ${slot} to local file "${localPath}".`);
-        syncAdminUI();
-        showToast(`Sponsor ${slot} linked to ${localPath}`);
+    function applyUploadedSponsorFile(slot, file) {
+      if (!file) return;
+      const pKey = 'sponsor_' + slot;
+      if (previewObjectUrls[pKey]) {
+        try { URL.revokeObjectURL(previewObjectUrls[pKey]); } catch (_) {}
       }
+      previewObjectUrls[pKey] = URL.createObjectURL(file);
+      syncAdminUI();
+      showToast(`Sponsor ${slot} preview loaded — saving...`);
+      compressImageFile(file, 260, ({ dataUrl }) => {
+        mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+        if (dataUrl) mediaOverrides.sponsors[slot] = dataUrl;
+        const saved = saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+        addLog('SPONSOR_MEDIA', `Uploaded Sponsor ${slot} image (${file.name})${saved ? '' : ' (session preview)'}.`);
+        syncAdminUI();
+        showToast(saved ? `Sponsor ${slot} image updated` : `Sponsor ${slot} previewing (storage full)`);
+      });
     }
 
     function replaceSponsorPhoto(slot, inputEl) {
       if (!requireAdmin('replace sponsor picture')) { inputEl.value = ''; return; }
       const file = inputEl.files?.[0];
       if (!file) return;
-      setSponsorLocalPath(slot, file.name);
+      applyUploadedSponsorFile(slot, file);
       inputEl.value = '';
+    }
+
+    function pickSponsorFile(slot) {
+      if (!requireAdmin('upload sponsor image')) return;
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = 'image/*';
+      picker.onchange = () => {
+        const file = picker.files && picker.files[0];
+        if (!file) return;
+        applyUploadedSponsorFile(slot, file);
+      };
+      picker.click();
+    }
+
+    function pickTeamFile(slot) {
+      if (!requireAdmin('upload team image')) return;
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = 'image/*';
+      picker.onchange = () => {
+        const file = picker.files && picker.files[0];
+        if (!file) return;
+        const pKey = 'team_' + slot;
+        if (previewObjectUrls[pKey]) {
+          try { URL.revokeObjectURL(previewObjectUrls[pKey]); } catch (_) {}
+        }
+        previewObjectUrls[pKey] = URL.createObjectURL(file);
+        syncAdminUI();
+        showToast(`Slot ${slot} preview loaded — saving...`);
+        compressImageFile(file, 320, ({ dataUrl }) => {
+          mediaOverrides.teams = mediaOverrides.teams || {};
+          if (dataUrl) mediaOverrides.teams[slot] = dataUrl;
+          const saved = saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+          addLog('PARTICIPANT_MEDIA', `Uploaded Slot ${slot} image (${file.name})${saved ? '' : ' (session preview)'}.`);
+          syncAdminUI();
+          showToast(saved ? `Slot ${slot} image updated` : `Slot ${slot} previewing (storage full)`);
+        });
+      };
+      picker.click();
     }
 
     function quickUploadSponsor(slot) {
@@ -1490,7 +1526,10 @@
               <input type="text" value="${displayName.replace(/"/g, '&quot;')}" onchange="updateTeamName(${team.slot}, this.value)" class="mt-0.5 w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-0.5 font-display text-sm font-bold text-white focus:border-cyan-400 focus:outline-none" />
             </div>
           </div>
-<p class="text-[10px] text-slate-400">URL / local path only (no base64 in localStorage).</p>
+<div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="pickTeamFile(${team.slot})" class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/50 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-bold text-cyan-200 transition-colors">Upload</button>
+            <span class="text-[10px] text-slate-400">File or URL</span>
+          </div>
           <div class="flex gap-1.5">
             <input id="team-url-${team.slot}" type="text" value="${((mediaOverrides.teams && mediaOverrides.teams[team.slot]) || '').replace(/"/g, '&quot;')}" placeholder="https://... or assets/teams/slot-${team.slot}.png" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
             <button type="button" onclick="applyParticipantUrl(${team.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-bold text-cyan-300 transition-colors">Set URL</button>
@@ -1643,7 +1682,10 @@
     function buildConfirmedCard(team) {
       const displayName = (mediaOverrides.teamNames && mediaOverrides.teamNames[team.slot]) || team.name;
       const adminEdit = isAdmin()
-        ? `<button type="button" onclick="quickUploadSlot(${team.slot})" class="mt-1.5 inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/20">Upload / Edit Image</button>`
+        ? `<div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+             <button type="button" onclick="pickTeamFile(${team.slot})" class="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/25">Upload</button>
+             <button type="button" onclick="quickUploadSlot(${team.slot})" class="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/25">Set URL</button>
+           </div>`
         : '';
       return `
         <div class="rounded-2xl border ${team.border} bg-gradient-to-br ${team.bg} p-4 flex items-center gap-4">
@@ -1665,7 +1707,10 @@
         ? `<img src="${customImg}" alt="${displayName}" class="w-full h-full object-contain" />`
         : `<span class="text-slate-500 font-display font-bold text-xl">#${slotNum}</span>`;
       const adminEdit = isAdmin()
-        ? `<button type="button" onclick="quickUploadSlot(${slotNum})" class="mt-1.5 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Set Image URL</button>`
+        ? `<div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+             <button type="button" onclick="pickTeamFile(${slotNum})" class="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/25">Upload</button>
+             <button type="button" onclick="quickUploadSlot(${slotNum})" class="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/25">Set URL</button>
+           </div>`
         : '';
       return `
         <div class="reserved-card rounded-2xl p-4 flex items-center gap-4">
