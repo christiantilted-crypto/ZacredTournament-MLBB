@@ -840,6 +840,13 @@
       return Boolean(currentSession && currentSession.username);
     }
 
+    function isSuperAdmin() {
+      if (!isAdmin()) return false;
+      const acc = accounts.find(a => a.username === currentSession.username);
+      const role = (acc && acc.role) || currentSession.role || '';
+      return role.toLowerCase() === 'super admin';
+    }
+
     function addLog(action, details) {
       const actor = currentSession ? currentSession.username : 'Guest';
       auditLogs.unshift({
@@ -1630,18 +1637,61 @@
       showToast(`Account "${username}" created`);
     });
 
+    function changeAdminPassword(username) {
+      if (!isSuperAdmin()) {
+        showToast('Only Super Admin can change admin passwords.');
+        return;
+      }
+      const input = document.getElementById(`pw-change-${encodeURIComponent(username)}`);
+      const newPw = (input && input.value) || '';
+      if (!newPw || newPw.trim().length < 3) {
+        showToast('Enter a new password (at least 3 characters).');
+        return;
+      }
+      const acc = accounts.find(a => a.username === username);
+      if (!acc) return;
+      acc.passwordHash = btoa(newPw.trim());
+      saveJSON(STORAGE_KEYS.ACCOUNTS, accounts);
+      addLog('PASSWORD_CHANGED', `Super Admin "${currentSession.username}" changed password for "${username}".`);
+      if (input) input.value = '';
+      renderAccountsList();
+      showToast(`Password updated for ${username}`);
+    }
+
     function renderAccountsList() {
       const el = document.getElementById('admin-accounts-list');
       if (!el) return;
-      el.innerHTML = accounts.map(acc => `
-        <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2">
-          <div>
-            <span class="font-semibold text-white">${acc.username}</span>
-            <span class="ml-2 text-[10px] uppercase text-amber-300">${acc.role}</span>
+      const canChangePw = isSuperAdmin();
+      el.innerHTML = accounts.map(acc => {
+        const safeUser = acc.username.replace(/"/g, '&quot;');
+        const inputId = `pw-change-${encodeURIComponent(acc.username)}`;
+        const pwControls = canChangePw
+          ? `<div class="flex items-center gap-1.5 mt-2">
+               <input id="${inputId}" type="password" placeholder="New password" class="flex-1 min-w-0 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-amber-400 focus:outline-none" />
+               <button type="button" onclick="toggleAccountPwInput('${inputId}', this)" class="px-2 py-1 rounded border border-slate-700 bg-slate-900 text-[10px] font-semibold text-amber-300 hover:bg-slate-800">Show</button>
+               <button type="button" onclick="changeAdminPassword('${safeUser.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded bg-amber-400 text-[10px] font-bold text-slate-950 hover:bg-amber-300">Change Password</button>
+             </div>`
+          : `<span class="text-slate-500">••••••••</span>`;
+        return `
+          <div class="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-white">${acc.username}</span>
+                <span class="ml-2 text-[10px] uppercase text-amber-300">${acc.role}</span>
+              </div>
+              ${!canChangePw ? '<span class="text-slate-500">••••••••</span>' : ''}
+            </div>
+            ${pwControls}
           </div>
-          <span class="text-slate-500">••••••••</span>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function toggleAccountPwInput(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+      else { inp.type = 'password'; btn.textContent = 'Show'; }
     }
 
     // Logs rendering & export/clear
