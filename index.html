@@ -457,7 +457,7 @@
                 <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
                   <div id="storage-usage-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
                 </div>
-                <p class="text-[11px] text-slate-400">Uploads preview immediately using instant object URLs and compress automatically to prevent quota errors. For permanent hosting without storage limits, use <code class="text-amber-300">assets/...</code> paths or URLs.</p>
+                <p class="text-[11px] text-slate-400">Logos &amp; team images use URLs / <code class="text-amber-300">assets/...</code> paths (no base64 images stored in localStorage), so the 5 MB quota is never exhausted.</p>
               </div>
               <div class="flex flex-wrap gap-2 shrink-0">
                 <button type="button" onclick="clearUploadedMediaCache()" class="px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors">Clear Image Cache</button>
@@ -473,11 +473,11 @@
                     <p class="text-xs text-slate-400">Upload a file or paste an image URL</p>
                   </div>
                 </div>
-                <input id="input-zacred-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:font-bold file:text-slate-950" />
                 <div class="flex gap-2">
-                  <input id="input-zacred-url" type="text" placeholder="https://... or local filename.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
-                  <button id="btn-save-zacred-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Apply</button>
+                  <input id="input-zacred-url" type="text" placeholder="https://... or assets/zacred-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+                  <button id="btn-save-zacred-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Set URL</button>
                 </div>
+                <p class="text-[10px] text-slate-400">URL / local path only (no base64 in localStorage).</p>
               </div>
 
               <div class="admin-media-card space-y-3">
@@ -488,11 +488,11 @@
                     <p class="text-xs text-slate-400">Upload a transparent PNG/SVG or paste URL</p>
                   </div>
                 </div>
-                <input id="input-mlbb-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:font-bold file:text-slate-950" />
                 <div class="flex gap-2">
-                  <input id="input-mlbb-url" type="text" placeholder="https://... or mlbb-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
-                  <button id="btn-save-mlbb-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Apply</button>
+                  <input id="input-mlbb-url" type="text" placeholder="https://... or assets/mlbb-logo.png" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+                  <button id="btn-save-mlbb-url" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-xs font-bold text-slate-950">Set URL</button>
                 </div>
+                <p class="text-[10px] text-slate-400">URL / local path only (no base64 in localStorage).</p>
               </div>
             </div>
 
@@ -661,6 +661,23 @@
       }
     }
 
+    function normalizeMediaUrl(input) {
+      const val = (input || '').trim();
+      if (!val) return '';
+      if (val.startsWith('data:')) return '';
+      if (val.startsWith('assets/') || val.startsWith('./assets/') || val.startsWith('/assets/')) {
+        return val;
+      }
+      if (/^[a-zA-Z0-9._-]+\.(png|jpe?g|webp|gif|svg)$/i.test(val)) {
+        return val;
+      }
+      try {
+        const u = new URL(val);
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+      } catch (_) {}
+      return '';
+    }
+
     const previewObjectUrls = {};
 
     function getLocalStorageBytes() {
@@ -807,12 +824,24 @@
       sponsors: {},
       sponsorNames: {}
     });
-    if (mediaOverrides && mediaOverrides.sponsors) {
+    if (mediaOverrides) {
       let purged = false;
-      Object.keys(mediaOverrides.sponsors).forEach(k => {
-        if (typeof mediaOverrides.sponsors[k] === 'string' && mediaOverrides.sponsors[k].startsWith('data:')) {
-          delete mediaOverrides.sponsors[k];
-          purged = true;
+      if (typeof mediaOverrides.zacredLogo === 'string' && mediaOverrides.zacredLogo.startsWith('data:')) {
+        mediaOverrides.zacredLogo = 'f6cac8b6-2c3b-48a0-9c5d-dd893b0d42b8.png';
+        purged = true;
+      }
+      if (typeof mediaOverrides.mlbbLogo === 'string' && mediaOverrides.mlbbLogo.startsWith('data:')) {
+        mediaOverrides.mlbbLogo = 'mlbb-logo.png';
+        purged = true;
+      }
+      ['sponsors', 'teams'].forEach(bucket => {
+        if (mediaOverrides[bucket]) {
+          Object.keys(mediaOverrides[bucket]).forEach(k => {
+            if (typeof mediaOverrides[bucket][k] === 'string' && mediaOverrides[bucket][k].startsWith('data:')) {
+              delete mediaOverrides[bucket][k];
+              purged = true;
+            }
+          });
         }
       });
       if (purged) saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
@@ -892,7 +921,7 @@
       grid.innerHTML = DEFAULT_SPONSORS.map(sponsor => {
         const displayName = getSponsorDisplayName(sponsor);
         const adminBtn = isAdmin()
-          ? `<button type="button" onclick="quickUploadSponsor(${sponsor.slot})" class="mt-2 inline-flex items-center justify-center rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Upload Image</button>`
+          ? `<button type="button" onclick="quickUploadSponsor(${sponsor.slot})" class="mt-2 inline-flex items-center justify-center rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Set Image URL</button>`
           : '';
         return `
           <div class="sponsor-card rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
@@ -921,11 +950,11 @@
                 <input type="text" value="${displayName.replace(/"/g, '&quot;')}" onchange="updateSponsorName(${sponsor.slot}, this.value)" class="mt-0.5 w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-0.5 font-display text-sm font-bold text-white focus:border-amber-400 focus:outline-none" />
               </div>
             </div>
-            <input type="file" accept="image/*" onchange="replaceSponsorPhoto(${sponsor.slot}, this)" class="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-amber-400 file:px-2.5 py-1 file:font-bold file:text-slate-950" />
+
             <p class="text-[10px] text-slate-400">Uses <code class="text-amber-300">${sponsor.logo}</code> (no base64 in localStorage).</p>
             <div class="flex gap-1.5">
-              <input id="sponsor-url-${sponsor.slot}" type="text" placeholder="${sponsor.logo}" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
-              <button type="button" onclick="applySponsorUrl(${sponsor.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold text-amber-300 transition-colors">Set</button>
+              <input id="sponsor-url-${sponsor.slot}" type="text" value="${((mediaOverrides.sponsors && mediaOverrides.sponsors[sponsor.slot]) || sponsor.logo).replace(/"/g, '&quot;')}" placeholder="${sponsor.logo}" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
+              <button type="button" onclick="applySponsorUrl(${sponsor.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold text-amber-300 transition-colors">Set URL</button>
             </div>
             <button type="button" onclick="resetSponsorPhoto(${sponsor.slot})" class="text-[11px] text-slate-400 hover:text-amber-300">Reset Image</button>
           </div>
@@ -967,29 +996,32 @@
     }
 
     function quickUploadSponsor(slot) {
-      if (!requireAdmin('upload sponsor image')) return;
-      const picker = document.createElement('input');
-      picker.type = 'file';
-      picker.accept = 'image/*';
-      picker.onchange = () => {
-        const file = picker.files && picker.files[0];
-        if (!file) return;
-        setSponsorLocalPath(slot, file.name);
-      };
-      picker.click();
-    }
-
-    function applySponsorUrl(slot) {
       if (!requireAdmin('set sponsor image URL')) return;
-      const input = document.getElementById(`sponsor-url-${slot}`);
-      const url = input && input.value.trim();
-      if (!url) return;
+      const sponsor = DEFAULT_SPONSORS.find(s => s.slot === slot);
+      const current = (mediaOverrides.sponsors && mediaOverrides.sponsors[slot]) || (sponsor ? sponsor.logo : '');
+      const raw = prompt(`Enter image URL or assets/ path for Sponsor ${slot}:`, current);
+      if (raw === null) return;
+      const url = normalizeMediaUrl(raw);
+      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
       mediaOverrides.sponsors = mediaOverrides.sponsors || {};
       mediaOverrides.sponsors[slot] = url;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('SPONSOR_MEDIA', `Set Sponsor ${slot} image URL to "${url}".`);
       syncAdminUI();
-      showToast(`Sponsor ${slot} image updated`);
+      showToast(`Sponsor ${slot} image URL updated`);
+    }
+
+    function applySponsorUrl(slot) {
+      if (!requireAdmin('set sponsor image URL')) return;
+      const input = document.getElementById(`sponsor-url-${slot}`);
+      const url = normalizeMediaUrl(input && input.value);
+      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      mediaOverrides.sponsors = mediaOverrides.sponsors || {};
+      mediaOverrides.sponsors[slot] = url;
+      saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+      addLog('SPONSOR_MEDIA', `Set Sponsor ${slot} image URL to "${url}".`);
+      syncAdminUI();
+      showToast(`Sponsor ${slot} image URL updated`);
     }
 
     function resetSponsorPhoto(slot) {
@@ -1409,8 +1441,8 @@
 
     document.getElementById('btn-save-zacred-url').addEventListener('click', () => {
       if (!requireAdmin('update Zacred logo')) return;
-      const val = document.getElementById('input-zacred-url').value.trim();
-      if (!val) return;
+      const val = normalizeMediaUrl(document.getElementById('input-zacred-url').value);
+      if (!val) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
       mediaOverrides.zacredLogo = val;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('MEDIA_UPDATE', `Updated Zacred logo URL to "${val}".`);
@@ -1420,8 +1452,8 @@
 
     document.getElementById('btn-save-mlbb-url').addEventListener('click', () => {
       if (!requireAdmin('update MLBB logo')) return;
-      const val = document.getElementById('input-mlbb-url').value.trim();
-      if (!val) return;
+      const val = normalizeMediaUrl(document.getElementById('input-mlbb-url').value);
+      if (!val) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
       mediaOverrides.mlbbLogo = val;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('MEDIA_UPDATE', `Updated MLBB logo URL to "${val}".`);
@@ -1458,10 +1490,10 @@
               <input type="text" value="${displayName.replace(/"/g, '&quot;')}" onchange="updateTeamName(${team.slot}, this.value)" class="mt-0.5 w-full rounded border border-slate-700/80 bg-slate-950 px-2 py-0.5 font-display text-sm font-bold text-white focus:border-cyan-400 focus:outline-none" />
             </div>
           </div>
-          <input type="file" accept="image/*" onchange="replaceParticipantPhoto(${team.slot}, this)" class="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-500 file:px-2.5 file:py-1 file:font-bold file:text-slate-950" />
+<p class="text-[10px] text-slate-400">URL / local path only (no base64 in localStorage).</p>
           <div class="flex gap-1.5">
-            <input id="team-url-${team.slot}" type="text" placeholder="Image URL or filename.png" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
-            <button type="button" onclick="applyParticipantUrl(${team.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-bold text-cyan-300 transition-colors">Set</button>
+            <input id="team-url-${team.slot}" type="text" value="${((mediaOverrides.teams && mediaOverrides.teams[team.slot]) || '').replace(/"/g, '&quot;')}" placeholder="https://... or assets/teams/slot-${team.slot}.png" class="flex-1 rounded border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white" />
+            <button type="button" onclick="applyParticipantUrl(${team.slot})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-bold text-cyan-300 transition-colors">Set URL</button>
           </div>
           <div class="flex items-center justify-between">
             <button type="button" onclick="resetParticipantPhoto(${team.slot})" class="text-[11px] text-slate-400 hover:text-amber-300">Reset Image</button>
@@ -1487,14 +1519,14 @@
     function applyParticipantUrl(slot) {
       if (!requireAdmin('set team image URL')) return;
       const input = document.getElementById(`team-url-${slot}`);
-      const url = input && input.value.trim();
-      if (!url) return;
+      const url = normalizeMediaUrl(input && input.value);
+      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
       mediaOverrides.teams = mediaOverrides.teams || {};
       mediaOverrides.teams[slot] = url;
       saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
       addLog('PARTICIPANT_MEDIA', `Set Slot ${slot} image URL to "${url}".`);
       syncAdminUI();
-      showToast(`Slot ${slot} image updated`);
+      showToast(`Slot ${slot} image URL updated`);
     }
 
     function replaceParticipantPhoto(slot, inputEl) {
@@ -1633,7 +1665,7 @@
         ? `<img src="${customImg}" alt="${displayName}" class="w-full h-full object-contain" />`
         : `<span class="text-slate-500 font-display font-bold text-xl">#${slotNum}</span>`;
       const adminEdit = isAdmin()
-        ? `<button type="button" onclick="quickUploadSlot(${slotNum})" class="mt-1.5 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Upload Image</button>`
+        ? `<button type="button" onclick="quickUploadSlot(${slotNum})" class="mt-1.5 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20">Set Image URL</button>`
         : '';
       return `
         <div class="reserved-card rounded-2xl p-4 flex items-center gap-4">
@@ -1649,29 +1681,18 @@
     }
 
     function quickUploadSlot(slot) {
-      if (!requireAdmin('upload or edit team image')) return;
-      const picker = document.createElement('input');
-      picker.type = 'file';
-      picker.accept = 'image/*';
-      picker.onchange = () => {
-        const file = picker.files && picker.files[0];
-        if (!file) return;
-        const pKey = 'team_' + slot;
-        if (previewObjectUrls[pKey]) {
-          try { URL.revokeObjectURL(previewObjectUrls[pKey]); } catch (_) {}
-        }
-        previewObjectUrls[pKey] = URL.createObjectURL(file);
-        syncAdminUI();
-        compressImageFile(file, 360, ({ dataUrl }) => {
-          mediaOverrides.teams = mediaOverrides.teams || {};
-          if (dataUrl) mediaOverrides.teams[slot] = dataUrl;
-          const saved = saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
-          addLog('PARTICIPANT_MEDIA', `Quick-uploaded image for Slot ${slot} (${file.name})${saved ? '' : ' (session preview)'}.`);
-          syncAdminUI();
-          showToast(saved ? `Slot ${slot} image updated` : `Slot ${slot} previewing (storage full)`);
-        });
-      };
-      picker.click();
+      if (!requireAdmin('set team image URL')) return;
+      const current = (mediaOverrides.teams && mediaOverrides.teams[slot]) || '';
+      const raw = prompt(`Enter image URL or assets/ path for Slot ${slot}:`, current);
+      if (raw === null) return;
+      const url = normalizeMediaUrl(raw);
+      if (!url) { showToast('Enter a valid http(s) URL or assets/ path.'); return; }
+      mediaOverrides.teams = mediaOverrides.teams || {};
+      mediaOverrides.teams[slot] = url;
+      saveJSON(STORAGE_KEYS.MEDIA, mediaOverrides);
+      addLog('PARTICIPANT_MEDIA', `Set Slot ${slot} image URL to "${url}".`);
+      syncAdminUI();
+      showToast(`Slot ${slot} image URL updated`);
     }
 
     function renderParticipants() {
